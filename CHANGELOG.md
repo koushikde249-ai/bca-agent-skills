@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to `bca-agent-skills` are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.0.0] - 2026-12-27
+
+### Added
+- **`java-lab-helper`** (`.agents/skills/java-lab-helper/SKILL.md`): Step-by-step Java lab helper in simple Bengali or English, with `Scanner` validation, compile/run verification workflow, and `PrimeCheck.java` example verified on JDK 27.0.1.1.
+- **`php-mysql-debugger`** (`.agents/skills/php-mysql-debugger/SKILL.md`): 5-step diagnose-before-fix workflow covering syntax errors, database connections, SQL queries, forms, sessions/auth, and CRUD operations with prepared statements and `getenv()` credentials; includes 6 realistic examples (Bengali + English).
+- **`viva-practice`** (`.agents/skills/viva-practice/SKILL.md`): Interactive BCA viva examiner for Java, PHP, MySQL, OOP, DBMS, and student-provided syllabi—one adaptive question at a time, Bengali/English mistake explanations, ideal English viva answers, code-output/practical/follow-up questions, end-of-session score/weak topics/revision plan, and 6 scenario walkthroughs.
+- Documentation and governance files: `README.md` (install, usage, supported agents, limitations, troubleshooting), `CONTRIBUTING.md`, MIT `LICENSE`, `.gitignore`, and `CHANGELOG.md`.
+
+### Fixed & Verified
+- Updated `php-mysql-debugger` Example 1 parse-error line number (`line 4` → `line 3`) to match actual PHP `8.5.13` output.
+- Updated `php-mysql-debugger` Example 6 (`delete.php` / `update.php`) from `filter_input(INPUT_POST, ...)` to `filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT)` so validation works consistently for both HTTP `POST` requests and CLI/test scripts.
+- Verified `java-lab-helper` (`PrimeCheck.java`, 5/5) and `viva-practice` (`VivaLoop.java`, 1/1) on JDK `27.0.1.1`.
+- Verified `php-mysql-debugger` fixed PHP blocks against an isolated temporary XAMPP MariaDB `10.11.19` database via PHP `8.5.13` `mysqli` (`utf8mb4` Bengali search, apostrophe, SQLi payload, XSS escaping, `INSERT`, `session_start()` + `password_verify()`, `UPDATE`/`DELETE` targeting, and method/ID guards).
+
+### Security & Quality
+- Enforced prepared statements (`mysqli`/`PDO`), `getenv()` database credentials, `htmlspecialchars()` HTML escaping, and `password_verify()` guidance across PHP/MySQL and viva examples.
+- Enforced honest verification (never claim code runs unless actually executed) and strict refusal to invent official syllabus topics or previous-year exam questions.

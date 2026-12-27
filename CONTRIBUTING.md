@@ -26,7 +26,8 @@ Every `SKILL.md` must include:
    - Support simple Bengali (বাংলা) or simple English, matching the student's preference.
    - Never invent syllabus topics, exam marks, or past exam questions.
    - Never claim code compiles or works unless it was actually run (if you could not run an example, explicitly state that in the skill and include local verification steps).
-   - Any PHP/MySQL code must use prepared statements (`mysqli` or `PDO`)—never string-concatenated SQL.
+   - Any PHP/MySQL code must use prepared statements (`mysqli` or `PDO`)—never string-concatenated SQL—and read credentials from environment variables (`getenv()`), never hardcoded passwords.
+   - Check common local runtime paths (for example, `/Library/Java/JavaVirtualMachines` for Java and `/Applications/XAMPP/xamppfiles/bin/php` on macOS XAMPP) before stating a tool is unavailable.
 
 ## How to Submit a Change
 
