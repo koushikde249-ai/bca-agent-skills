@@ -33,8 +33,12 @@ Every `SKILL.md` must include:
 
 1. Fork this repository and create a branch for your skill or edit.
 2. Add or update `.agents/skills/<skill-name>/SKILL.md` (and update the skills table in [README.md](README.md) if adding a new skill).
-3. Check that:
+3. Run the automated validator (Python standard library only, no installs required):
+   ```bash
+   python3 scripts/validate_skills.py
+   ```
+4. Check that:
    - Frontmatter YAML is valid and `name` matches the directory name.
    - No real secrets, passwords, `.class` files, or `.env` files are committed.
    - Any test output shown in an example is genuinely observed output (include the runtime version if helpful).
-4. Open a Pull Request describing what you added and how you tested it.
+5. Open a Pull Request describing what you added and how you tested it.
