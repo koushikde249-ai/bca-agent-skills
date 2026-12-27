@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Java build artifacts
+*.class
+*.jar
+out/
+
+# PHP / local config & secrets
+vendor/
+.env
+.env.*
+!.env.example
+
+# Logs & temporary files
+*.log
+tmp/
