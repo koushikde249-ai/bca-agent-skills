@@ -11,6 +11,18 @@ Each skill lives in `.agents/skills/<name>/SKILL.md`:
 | [`java-lab-helper`](.agents/skills/java-lab-helper/SKILL.md) | Explain the approach, write clean single-file Java lab programs, compile/test them with `javac`/`java`, and report real observed output. |
 | [`php-mysql-debugger`](.agents/skills/php-mysql-debugger/SKILL.md) | Diagnose PHP/MySQL bugs step by step before fixing—covering syntax errors, DB connections, SQL queries, forms, sessions, and CRUD using prepared statements and env-based credentials. |
 | [`viva-practice`](.agents/skills/viva-practice/SKILL.md) | Act as a BCA viva examiner across Java, PHP, MySQL, OOP, DBMS, and your provided syllabus—one adaptive question at a time, simple Bengali/English feedback, ideal English answer, ending with score and revision plan. |
+| [`syllabus-tutor`](.agents/skills/syllabus-tutor/SKILL.md) | Teach from your uploaded syllabus one topic at a time in detailed Bengali or English (analogies, examples, code explanations, practice questions), waiting for `"Next Topic"` before continuing. |
+| [`exam-preparation`](.agents/skills/exam-preparation/SKILL.md) | Analyze uploaded syllabus and genuine previous-year papers into topic priorities, model papers, mock tests, answer keys, and revision plans—clearly tagging verified past questions vs predictions. |
+| [`sql-lab-helper`](.agents/skills/sql-lab-helper/SKILL.md) | Teach and verify standalone SQL queries, joins, aggregation, subqueries, normalization (`1NF`–`BCNF`), and DB practicals using isolated temporary test databases. |
+
+### Which Skill Should I Use?
+
+- **Writing/testing a Java program** → `java-lab-helper`
+- **Debugging a PHP + MySQL app/form/session** → `php-mysql-debugger`
+- **Learning standalone SQL queries or normalization** → `sql-lab-helper`
+- **Learning your uploaded syllabus slowly, topic by topic** → `syllabus-tutor`
+- **Analyzing past papers / building mock written exams & revision plans** → `exam-preparation`
+- **Practicing an interactive oral viva (1 question at a time)** → `viva-practice`
 
 ## Core Rules Across All Skills
 
@@ -61,6 +73,22 @@ Once the skills are in your workspace's `.agents/skills/` folder, ask naturally:
   - By topic & Bengali feedback: *"Take my Java and OOP viva in simple Bengali feedback mode, starting easy and giving ideal English answers."*
   - From a lab program: *"Ask me viva questions on my `PrimeCheck.java` program, one at a time."*
   - From syllabus notes: *"Here are my DBMS unit notes: [paste]. Run a 5-question viva with follow-ups and give me my score and revision plan at the end."*
+- **`syllabus-tutor`**
+  - *"Here is my uploaded syllabus: [paste]. Teach me in detailed Bengali one topic at a time and wait for Next Topic."*
+- **`exam-preparation`**
+  - *"Analyze my uploaded DBMS syllabus and genuine 2024–2025 papers. Give me topic priorities, a 20-mark model paper tagging verified past questions vs predictions, and a 3-day revision plan."*
+- **`sql-lab-helper`**
+  - *"Teach INNER JOIN vs LEFT JOIN, GROUP BY/HAVING, and 3NF normalization using an isolated test database, and show the actual output rows."*
+
+## Validate Skills Locally
+
+Run the zero-dependency Python standard-library validator after adding or editing any skill:
+
+```bash
+python3 scripts/validate_skills.py
+```
+
+It checks YAML frontmatter, directory naming, required sections, relative Markdown links, static secrets/PII/PHP-security rules, and trigger-routing separation across all 6 skills.
 
 ## Limitations
 

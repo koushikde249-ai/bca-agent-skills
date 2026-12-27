@@ -3,6 +3,18 @@
 All notable changes to `bca-agent-skills` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- **`syllabus-tutor`** (`.agents/skills/syllabus-tutor/SKILL.md`): Teaches from the student's uploaded syllabus one topic at a time in detailed Bengali or English (overview, analogy, rules, worked example/code, common mistakes, practice questions) and waits for `"Next Topic"` before advancing. Includes `Calc.java` example verified on JDK `27.0.1.1`.
+- **`exam-preparation`** (`.agents/skills/exam-preparation/SKILL.md`): Analyzes uploaded syllabus and genuine previous-year papers into topic priorities, model papers, mock tests, answer keys, and revision plans, clearly tagging `[Verified Past Question]` vs `[Predicted / Model Question]` and refusing to fabricate official questions.
+- **`sql-lab-helper`** (`.agents/skills/sql-lab-helper/SKILL.md`): Teaches and verifies standalone SQL queries (`INNER JOIN`, `LEFT JOIN`, `GROUP BY`/`HAVING`, subqueries), normalization (`1NF`–`BCNF`), and DB practicals using isolated temporary test databases. All 5 SQL blocks verified in isolated in-memory SQLite (`PRAGMA foreign_keys = ON;`).
+- **`scripts/validate_skills.py`**: Lightweight Python standard-library-only validator (zero external packages) checking frontmatter, naming, required sections, relative links, static secrets/PII/PHP-security rules, and trigger-routing separation across all 6 skills.
+- Updated `README.md` (6-skill table, "Which Skill Should I Use?" guide, new usage examples, validator command) and `CONTRIBUTING.md` (validator step before PR).
+
+### Preserved
+- `java-lab-helper`, `php-mysql-debugger`, and `viva-practice` `SKILL.md` files were kept completely untouched from `v1.0.0`.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added
