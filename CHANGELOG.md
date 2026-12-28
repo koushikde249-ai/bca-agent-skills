@@ -3,7 +3,7 @@
 All notable changes to `bca-agent-skills` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-12-28
 
 ### Added
 - A standard-library Python installer for project and personal installations in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and Google Antigravity. Choose a subset or all six, preview changes and confirm each replacement.

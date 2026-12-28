@@ -2,7 +2,7 @@
 
 Six free, open-source skills for Bachelor of Computer Applications students. Learn from your own syllabus, practise a viva, prepare for written exams or debug a lab assignment in English or বাংলা.
 
-**v1.2.0 release candidate** · [MIT license](LICENSE) · [Changes](CHANGELOG.md) · [Contributor guide](CONTRIBUTING.md)
+[**v1.2.0**](https://github.com/koushikde249-ai/bca-agent-skills/releases/tag/v1.2.0) · [MIT license](LICENSE) · [Changes](CHANGELOG.md) · [Contributor guide](CONTRIBUTING.md)
 
 ## Quick start
 
@@ -62,9 +62,9 @@ These are local directories relative to your project or your home folder (`~`). 
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) · `gemini` | `.gemini/skills` | `~/.gemini/skills` | Untested |
 | [Google Antigravity](https://antigravity.google/docs/skills/) · `antigravity` | `.agents/skills` | `~/.gemini/config/skills` | Untested |
 
-- **Verified** requires observed discovery and a successful task in that agent. No full agent run is claimed for this candidate.
+- **Verified** requires observed discovery and a successful task in that agent. No full agent run is claimed for this release.
 - **Partially tested** means limited direct evidence. On macOS, Codex CLI 0.180.0-alpha.5.1 listed all six as enabled repository skills in a fresh test project through `skills/list`. No model was invoked.
-- **Untested** means the agent itself was not exercised. The installer was tested against temporary project and home folders for every row on macOS. Windows and Linux CI results are pending.
+- **Untested** means the agent itself was not exercised. The installer was tested against temporary project and home folders for every row on macOS. The [Windows and Linux CI jobs](https://github.com/koushikde249-ai/bca-agent-skills/actions/runs/52207071432) passed.
 
 The skills use the [Agent Skills specification](https://agentskills.io/specification). Availability depends on your agent version, trust settings and session type. Personal installs on your computer may be unavailable to hosted agents. The project is free. Your chosen agent may have its own pricing.
 
