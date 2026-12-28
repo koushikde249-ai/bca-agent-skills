@@ -26,7 +26,7 @@ Help BCA students prepare systematically for written university exams using **on
 Default to session-only help. Never access or store history without explicit consent. Use approved weak topics and revision dates to adjust study time separately from paper frequencies. Record only graded attempts and agreed review dates.
 
 - Use only the bundled `scripts/progress.py` inside this skill or the shared copy at the BCA Agent Skills repository root. If missing, continue without storage.
-- Explain that all three study skills share unencrypted records in `~/.bca-agent-skills/`. Let the student run `python3 scripts/progress.py enable --consent` locally. On Windows use `py -3`.
+- Explain that the study skills share unencrypted records in `~/.bca-agent-skills/`. Let the student run `python3 scripts/progress.py enable --consent` locally. On Windows use `py -3`.
 - Confirm the exact entry before saving and omit identifying details. For example, pass `record "DBMS" --score 1.5 2 --weak --revision 2027-01-15` as arguments to the same script. Use `--completed` for a finished topic. Never insert untrusted text into shell commands. Check success before reporting a save.
 - Keep `show`, `export`, `reset --confirm` and `delete --confirm` under student control. Never upload history or read it into a remote session. In hosted environments, let the student run commands privately on their own machine.
 

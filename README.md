@@ -21,10 +21,10 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Install</a> · <a href="#six-skills">Skills</a> · <a href="#demo">Demo</a> · <a href="#compatibility">Compatibility</a> · <a href="#study-progress">Study progress</a> · <a href="https://www.agensi.io/skills/bca-agent-skills-coding-viva-exam-prep">Agensi</a>
+  <a href="#installation">Install</a> · <a href="#skill-catalogue">Skills</a> · <a href="#demo">Demo</a> · <a href="#compatibility">Compatibility</a> · <a href="#study-progress">Study progress</a> · <a href="https://www.agensi.io/skills/bca-agent-skills-coding-viva-exam-prep">Agensi</a>
 </p>
 
-BCA Agent Skills gives your AI coding assistant six free, open-source teaching guides for **Bachelor of Computer Applications (BCA)** coursework. Each `SKILL.md` file tells the assistant how to approach a task, when to pause for your answer and how to report what it actually tested.
+BCA Agent Skills gives your AI coding assistant eight free, open-source teaching guides for **Bachelor of Computer Applications (BCA)** coursework. Each `SKILL.md` file tells the assistant how to approach a task, when to pause for your answer and how to report what it actually tested.
 
 Bring a lab problem, a syllabus or a past paper. You can ask for a hint before the solution, work through one topic at a time or practise explaining your own code aloud.
 
@@ -32,7 +32,7 @@ Bring a lab problem, a syllabus or a past paper. You can ask for a hint before t
 
 ### 1. Download and extract
 
-Open the [latest release](https://github.com/koushikde249-ai/bca-agent-skills/releases/latest) and choose **Source code (zip)** under **Assets** for the installer. Extract it, then open a terminal in the folder containing `README.md` and `scripts/`. A Git clone works too.
+**This branch contains the v1.3.0 candidate.** Run its installer from this checkout. For the published version, open the [latest release](https://github.com/koushikde249-ai/bca-agent-skills/releases/latest) and choose **Source code (zip)** under **Assets** for the installer. Extract it, then open a terminal in the folder containing `README.md` and `scripts/`. A Git clone works too.
 
 The separate [v1.2.0 skill pack](https://github.com/koushikde249-ai/bca-agent-skills/releases/download/v1.2.0/bca-agent-skills-v1.2.0-agensi.zip) contains ready-to-copy skill folders for [manual installation](docs/AGENSI.md).
 
@@ -45,6 +45,8 @@ Use [Python 3.9 or later](https://www.python.org/downloads/). The installer runs
 | Windows PowerShell | `py -3 scripts/install.py` |
 | macOS Terminal | `python3 scripts/install.py` |
 | Linux terminal | `python3 scripts/install.py` |
+
+Run `python3 scripts/doctor.py --project "../My Lab"` for read-only runtime and skill path checks. It reports missing optional tools and suggested fixes. It does not launch programs, connect to databases or change settings.
 
 ### 3. Choose your agent and skills
 
@@ -61,7 +63,7 @@ Replace the example path with your project folder. Remove `--dry-run` to install
 python3 scripts/install.py --agent codex --project "../My Lab" --skills java-lab-helper viva-practice --dry-run
 ```
 
-To install all six for your local Claude Code user, run the following command.
+To install all skills for your local Claude Code user, run the following command.
 
 ```sh
 python3 scripts/install.py --agent claude --user --skills all
@@ -69,11 +71,11 @@ python3 scripts/install.py --agent claude --user --skills all
 
 The installer copies only the selected instructions and bundled helpers. It leaves identical files and agent settings alone. Replacing a changed file requires a separate **yes** each time. Enter, no or closed input skips the file and returns a nonzero exit code. Check the log for partial installs. Linked paths inside the destination are refused.
 
-For manual setup from source, copy the selected folders from `.agents/skills/` into the directory listed under [Compatibility](#compatibility). For tracking, also copy [progress.py](scripts/progress.py) into `scripts/` inside each selected study skill. Agents that already discover this checkout's `.agents/skills/` can use it directly.
+For manual setup, extract the [local pack](docs/AGENSI.md) built with `python3 scripts/package.py`. Copy entire skill folders including their references and scripts into a directory under [Compatibility](#compatibility). Agents that already discover this checkout's `.agents/skills/` can use it directly.
 
 </details>
 
-## Six skills
+## Skill catalogue
 
 Pick the skill that matches what you want to do. For example, use the Java helper to test a program and viva practice to rehearse explaining it.
 
@@ -85,8 +87,18 @@ Pick the skill that matches what you want to do. For example, use the Java helpe
 | [syllabus-tutor](.agents/skills/syllabus-tutor/SKILL.md) | Learn one topic at a time from your syllabus | আমার সিলেবাসে Overloading আর Overriding আছে। প্রথমটি বাংলায় বোঝাও। “Next Topic” বলা পর্যন্ত অপেক্ষা করো। |
 | [exam-preparation](.agents/skills/exam-preparation/SKILL.md) | Analyse past papers or take a written mock test | Give me a 10-mark test on keys and normalization. Wait for my answers before grading. |
 | [viva-practice](.agents/skills/viva-practice/SKILL.md) | Rehearse oral answers and review weak areas | DBMS নিয়ে তিনটি ভাইভা প্রশ্ন করো। একবারে একটি করে জিজ্ঞেস করো। শেষে নম্বর আর দুর্বল বিষয়গুলো জানাও। |
+| [smart-study-coordinator](.agents/skills/smart-study-coordinator/SKILL.md) | Sequence lessons, labs and recall | Walk me through a Java loop, then give me a viva and a review plan. |
+| [study-notes-generator](.agents/skills/study-notes-generator/SKILL.md) | Chapter notes, exam answers and flashcards | আমার দেওয়া মডিউল থেকে ৫ নম্বরের উত্তর আর ফ্ল্যাশকার্ড বানাও। |
 
-**English and বাংলা** work across all six skills. You can also ask for feedback in Bengali and a short English answer to practise saying aloud.
+**English and বাংলা** work across all skills. You can also ask for feedback in Bengali and a short English answer to practise saying aloud.
+
+### From syllabus to notes
+
+Ask for a chapter, a 2, 5 or 10 mark model answer, a formula sheet or a Mermaid mind map. The [notes guide](.agents/skills/study-notes-generator/references/formats.md) shows how to check exact quotes against local text, export Markdown or HTML and print to PDF where supported. A matching excerpt establishes what a file says. Verify the original document and page numbering separately.
+
+The [MAKAUT BCA profile](.agents/skills/smart-study-coordinator/references/profiles.md) is **incomplete**. Supply your official syllabus and semester before requesting curriculum-specific work. Dates you choose for practice stay separate from verified exam dates.
+
+The coordinator proposes a sequence. Your host controls skill discovery and invocation. The toolkit has no background scheduler.
 
 ## Demo
 
@@ -112,7 +124,7 @@ The [Agent Skills format](https://agentskills.io/specification) lets you use the
 | Agent | Installer name | Project | Personal | Agent testing |
 | --- | --- | --- | --- | --- |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `claude` | `.claude/skills` | `~/.claude/skills` | Untested |
-| [Codex](https://developers.openai.com/codex/skills) | `codex` | `.agents/skills` | `~/.agents/skills` | Partial · discovery |
+| [Codex](https://developers.openai.com/codex/skills) | `codex` | `.agents/skills` | `~/.agents/skills` | v1.2 discovery only |
 | [Cursor](https://cursor.com/docs/context/skills) | `cursor` | `.cursor/skills` | `~/.cursor/skills` | Untested |
 | [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `copilot` | `.github/skills` | `~/.copilot/skills` | Untested |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini` | `.gemini/skills` | `~/.gemini/skills` | Untested |
@@ -120,13 +132,13 @@ The [Agent Skills format](https://agentskills.io/specification) lets you use the
 
 - **Installer verified** — The [v1.2.0 CI jobs](https://github.com/koushikde249-ai/bca-agent-skills/actions/runs/52207586848) passed on Linux, macOS and Windows. Tests use temporary project and home folders for all six destinations.
 - **Agent discovery partially tested** — On macOS, Codex CLI `0.180.0-alpha.5.1` listed all six project skills as enabled via `skills/list`. This check made no model calls.
-- **Untested** — The other five agents were not run. No end-to-end agent session has been verified for this release.
+- **Untested** — The other five agents were not run. This branch has no verified end-to-end host sessions. The historical results above cover v1.2.0 only.
 
 Discovery depends on agent version, workspace trust and session type. Shared paths can expose one skill to several agents. Keep one copy per skill where possible. Hosted sessions may lack access to personal installs.
 
 ## Study progress
 
-**Off by default.** Syllabus Tutor, Exam Preparation and Viva Practice work without tracking. If you opt in, you can record completed topics, weak areas, practice scores and your next revision date.
+**Off by default.** The coordinator, Syllabus Tutor, Exam Preparation and Viva Practice work without tracking. If you opt in, you can record completed topics, weak areas, practice scores and your next revision date.
 
 Run these commands yourself on your own computer, from the repository root or an installed study skill folder. The scores and dates below are examples.
 
@@ -135,11 +147,18 @@ python3 scripts/progress.py status
 python3 scripts/progress.py enable --consent
 python3 scripts/progress.py record "Keys" --completed
 python3 scripts/progress.py record "Joins" --weak --score 1.5 3 --revision 2027-01-15
+python3 scripts/progress.py mistake "SQL" "NULL equals zero" "NULL is unknown" "Find missing marks with IS NULL" --consent
+python3 scripts/progress.py notebook
+python3 scripts/progress.py due
+python3 scripts/progress.py plan --days 3 --limit 2
+python3 scripts/progress.py summary
 python3 scripts/progress.py show
-python3 scripts/progress.py export
+python3 scripts/progress.py export --all
 ```
 
-Each entry preserves earlier scores. All three skills share one **unencrypted** SQLite database at `~/.bca-agent-skills/bca-progress.sqlite3`. Export creates a separate JSON copy beside it.
+Each entry preserves earlier scores. All four skills share one **unencrypted** SQLite database at `~/.bca-agent-skills/bca-progress.sqlite3`. The first write upgrades v1.2 history transactionally, preserving the study table. Back up the closed database first and update all helper copies together. Older helpers cannot clear the new notebook with reset. `export` retains the original study-only JSON list. `export --all` includes both histories. Local command lines may remain in shell history.
+
+Reviews start at 1, 3 and 7 days. Weak results bring a topic back sooner. The [review guide](.agents/skills/smart-study-coordinator/references/review.md) explains the estimates, thresholds, and daily limits.
 
 | Privacy control | Local command |
 | --- | --- |

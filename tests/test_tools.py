@@ -145,6 +145,14 @@ class PackagingTests(LocalCLI):
         self.assertEqual(digest, package.build(self.home / "second.zip"))
         expected = {"LICENSE", "README.md"} | {name + "/SKILL.md" for name in install.SKILLS}
         expected.update(name + "/scripts/progress.py" for name in install.STUDY)
+        expected.update({
+            "smart-study-coordinator/references/review.md",
+            "smart-study-coordinator/references/profiles.md",
+            "smart-study-coordinator/references/makaut-bca.json",
+            "smart-study-coordinator/scripts/notes.py",
+            "study-notes-generator/scripts/notes.py",
+            "study-notes-generator/references/formats.md",
+        })
         with zipfile.ZipFile(target) as z:
             self.assertEqual(set(z.namelist()), expected)
             self.assertEqual(z.read("LICENSE"), (ROOT / "LICENSE").read_bytes())

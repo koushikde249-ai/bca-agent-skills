@@ -13,10 +13,10 @@ import re
 import sys
 
 if __package__:
-    from .install import SKILLS, STUDY
+    from .install import SKILLS, STUDY, REFERENCES, HELPERS, payload
     from .routing import CASES, candidates
 else:
-    from install import SKILLS, STUDY
+    from install import SKILLS, STUDY, REFERENCES, HELPERS, payload
     from routing import CASES, candidates
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -152,6 +152,22 @@ def main() -> int:
             errors.append(f"{rel}: missing honest verification guidance")
         check_fixed_php_security(name, text, errors)
         check_links(sf, errors)
+        if len(text.splitlines()) >= 500:
+            errors.append(f"{rel}: move details to supporting references")
+        try:
+            files = dict(payload(folder))
+            for helper, owners in HELPERS.items():
+                if folder in owners and not any(f"scripts/{helper}" in data.decode("utf-8")
+                                                for key, data in files.items() if key.endswith(".md")):
+                    errors.append(f"{rel}: missing helper guidance for {helper}")
+            for resource in REFERENCES.get(folder, ()):
+                path = sf.parent / "references" / resource
+                if resource.endswith(".md"):
+                    check_links(path, errors)
+                if not any(resource in data.decode("utf-8") for key, data in files.items() if key.endswith(".md")):
+                    errors.append(f"{rel}: unreferenced resource {resource}")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{rel}: invalid payload ({exc})")
         print(f"  Checked  {name:<20} desc={len(desc):>3} chars, lines={len(text.splitlines()):>3}")
 
     for doc_name in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/AGENSI.md"):

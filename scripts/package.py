@@ -11,7 +11,7 @@ else:
     import install
     import validate_skills
 
-TARGET = install.ROOT / "dist" / "bca-agent-skills-v1.2.0-agensi.zip"
+TARGET = install.ROOT / "dist" / "bca-agent-skills-v1.3.0-agensi.zip"
 
 
 def manifest():
@@ -56,7 +56,7 @@ def build(path):
                 entry = zipfile.ZipInfo(name)
                 entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
-                archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
+                archive.writestr(entry, data, compress_type=zipfile.ZIP_STORED)
     # Existing archives are only checked, never silently replaced.
     verify(path, files)
     return hashlib.sha256(path.read_bytes()).hexdigest()

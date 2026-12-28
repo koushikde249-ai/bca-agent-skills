@@ -3,6 +3,13 @@
 All notable changes to `bca-agent-skills` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] — Smart Learning (unreleased)
+
+- Added smart-study-coordinator and study-notes-generator with Bengali and English examples, source checks, Markdown and HTML export, and local PDF guidance.
+- Added a read-only setup doctor and an incomplete MAKAUT BCA template with checked source fields and separate planning dates.
+- Extended opt-in history with transactional migration, spaced review, mastery estimates, mistake practice and full JSON export. Retained the v1.2 study table and export command.
+- Included selected references and standalone helpers in installation and deterministic packs.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added
