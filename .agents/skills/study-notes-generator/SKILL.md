@@ -1,8 +1,8 @@
 ---
 name: study-notes-generator
 description: >-
-  Produce syllabus-based chapter notes, module notes, revision notes,
-  flashcards, formula sheets, mind maps and 2, 5 or 10 mark answers in
+  Produce study notes, syllabus-based chapter notes, module notes, revision notes,
+  flashcards, formula sheets, mind maps and 2-mark, 5-mark and 10-mark answers in
   English or Bengali. Use for a finished study aid. নোট বানাও।
 ---
 

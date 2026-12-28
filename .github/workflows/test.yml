@@ -27,6 +27,11 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
+      - run: python scripts/doctor.py
       - run: python scripts/validate_skills.py
+      - name: Check that the judge defaults to preview
+        run: python scripts/judge.py python
       - run: python -m unittest discover -s tests -v
       - run: python scripts/package.py
+      - name: Verify existing archive against the same inventory
+        run: python scripts/package.py

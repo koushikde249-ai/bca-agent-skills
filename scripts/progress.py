@@ -216,7 +216,7 @@ def main():
     add.add_argument("--revision", metavar="YYYY-MM-DD")
     mistake = commands.add_parser("mistake", help="Save one approved conceptual mistake")
     for field in MISTAKES[:-1]:
-        mistake.add_argument(field)
+        mistake.add_argument(field, nargs="?")
     mistake.add_argument("--consent", action="store_true", required=True)
     commands.add_parser("notebook", help="Group mistakes and show latest corrections")
     commands.add_parser("show", help="Print original study entries as JSON")
@@ -242,6 +242,13 @@ def main():
         return print("Progress file present." if DB.exists() else "Tracking disabled.")
     if not DB.exists():
         raise ValueError("Tracking disabled. Only enable with explicit consent.")
+    if cmd == "mistake":
+        values = [getattr(args, name) for name in MISTAKES[:-1]]
+        if all(value is None for value in values):
+            for name in MISTAKES[:-1]:
+                setattr(args, name, input(name.capitalize() + " > "))
+        elif None in values:
+            parser.error("Supply topic, mistake, correction and exercise together or enter them at the prompts.")
     write = cmd in ("record", "mistake", "reset")
     mode = "rw" if write else "ro"
     with closing(sqlite3.connect(DB.as_uri() + "?mode=" + mode, uri=True)) as db, db:
@@ -281,5 +288,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, OverflowError, sqlite3.Error) as exc:
+    except (EOFError, OSError, ValueError, OverflowError, sqlite3.Error) as exc:
         sys.exit(f"Progress operation failed. {exc}")

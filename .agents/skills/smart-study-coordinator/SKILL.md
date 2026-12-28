@@ -22,6 +22,14 @@ language, source locations, remaining time and next step in session.
 | PHP form or database connection bug | php-mysql-debugger | Even when a query is involved. |
 | Standalone query or schema | sql-lab-helper | Use disposable tables. |
 | Written practice or past papers | exam-preparation | Withhold solutions during a mock. |
+| Algorithm trace or complexity | dsa-tutor | Ask for input constraints. |
+| Python lab | python-lab-helper | Check input and exception details. |
+| C or C++ lab | c-cpp-lab-helper | Confirm language and standard. |
+| Processes or memory | operating-systems-tutor | Identify the policy first. |
+| Protocol or subnet exercise | computer-networks-tutor | Work from a supplied or synthetic example. |
+| Financial management numerical | financial-management-tutor | Check timing and units. |
+| Project design and delivery | college-project-mentor | Separate plans from verified work. |
+| Resume or hiring interview | placement-preparation | Use genuine experience. |
 | Spoken recall | viva-practice | Ask one question and wait. |
 
 1. A subject by itself gives no mode. Ask one focused question if two outputs are plausible. An oral request about code belongs to oral practice. When the student explicitly asks for both coding and oral practice, preserve their order.
@@ -31,7 +39,7 @@ language, source locations, remaining time and next step in session.
 ## Review and profiles
 
 Default to session-only. Never read or store history without explicit consent.
-For approved local review use the bundled `scripts/progress.py` and [review guide](references/review.md).
+For an ongoing interview, keep mistakes in the session until the student approves the exact entry and local storage. For approved local review use the bundled `scripts/progress.py` and [review guide](references/review.md).
 For semester or exam scope read [course profiles](references/profiles.md).
 Helpers live in the repository's `scripts/` when working from source. Without them use student-selected facts in chat.
 

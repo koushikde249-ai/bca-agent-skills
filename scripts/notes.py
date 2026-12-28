@@ -35,6 +35,11 @@ def normalize(text):
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
+def supports(text, excerpt):
+    # Avoid assigning Term II to Term I or course 1010 to course 101.
+    return re.search(r"(?<!\w)" + re.escape(normalize(text)) + r"(?!\w)", normalize(excerpt))
+
+
 def evidence(ref, sources):
     name = field(ref, "file")
     require(name in sources, "Missing named source. Supply the exact file.")
@@ -47,7 +52,7 @@ def evidence(ref, sources):
         require(type(page) is int and 1 <= page <= len(pages), "Supply an existing 1-based page.")
         index, label = page - 1, f"p. {page}"
     quote = field(ref, "quote")
-    require(normalize(quote) in normalize(pages[index]), "Quote missing on the cited page.")
+    require(supports(quote, pages[index]), "Quote missing on the cited page.")
     return quote, f"{name}, {label}"
 
 
@@ -68,13 +73,14 @@ def profile(data, sources):
         for key, text in (("course_source", subject), ("term_source", semester),
                           ("edition_source", edition)):
             quote, _ = evidence(row.get(key), sources)
-            require(normalize(text) in normalize(quote), f"{key} must visibly support its value.")
+            require(supports(text, quote), f"{key} must visibly support its value.")
         if "exam_date" in row:
             day = field(row, "exam_date")
             require(date.fromisoformat(day).isoformat() == day, "Use YYYY-MM-DD.")
             if row.get("exam_kind") == "official":
                 quote, _ = evidence(row.get("exam_source"), sources)
-                require(day in quote and subject in quote, "Check subject and date against the timetable.")
+                require(supports(day, quote) and supports(subject, quote),
+                        "Check subject and date against the timetable.")
             else:
                 require(row.get("exam_kind") == "personal", "Label personal planning dates.")
     return f"Incomplete profile. Checked evidence for {len(subjects)} subject(s). Verify authority manually."
@@ -83,6 +89,18 @@ def profile(data, sources):
 def literal(text):
     # Keep quotes and filenames inert even in Markdown with inline HTML enabled.
     return "".join(c if c.isalnum() or c in ".,-" or c.isspace() or ord(c) > 127 else f"&#{ord(c)};" for c in text)
+
+
+PRINT_STYLE = """<style>
+body {max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.65;
+      font-family: system-ui, sans-serif; color: #142638; overflow-wrap: anywhere}
+h1, h2 {color: #155565; line-height: 1.3; break-after: avoid}
+blockquote {margin: 1em 0; padding-left: 1em; border-left: 3px solid #087e91; break-inside: avoid}
+cite {display: block; font-size: .9em}
+p {white-space: pre-wrap}
+@page {margin: 18mm}
+@media print {body {margin: 0; padding: 0; font-size: 11pt}}
+</style>"""
 
 
 def render(data, sources, html=False):
@@ -99,11 +117,12 @@ def render(data, sources, html=False):
     quotes = [evidence(ref, sources) for ref in facts]
     if html:
         lines = [f'<!doctype html><html lang="{lang}"><meta charset="utf-8">',
-                 '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">',
+                 '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">',
+                 PRINT_STYLE,
                  f"<title>{escape(title)}</title><body><h1>{escape(title)}</h1><h2>{labels[0]}</h2>"]
         lines.extend(f"<blockquote>{escape(q)} <cite>({escape(loc)})</cite></blockquote>" for q, loc in quotes)
         lines.append(f"<h2>{labels[1]}</h2>")
-        lines.extend("<p>" + escape(x).replace("\n", "<br>") + "</p>" for x in generated)
+        lines.extend("<p>" + escape(x) + "</p>" for x in generated)
         return "\n".join(lines + ["</body></html>"])
     lines = ["# " + literal(title), "## " + labels[0]]
     for quote, loc in quotes:

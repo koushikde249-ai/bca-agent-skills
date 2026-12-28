@@ -26,12 +26,16 @@ python3 scripts/package.py
 
 The validator checks all registered names, frontmatter, examples, language and consent guidance, relative links, selected PHP mistakes and possible secrets. Its routing checks compare phrases in prompts with actual skill descriptions. These are offline checks. Record host version, scope, prompt and observed result separately before upgrading a compatibility claim.
 
-The tests run Java examples with a JDK, PHP examples with the PHP CLI and SQL examples with in-memory SQLite. Missing runtimes are reported as skips. The optional macOS XAMPP integration requires PHP 8.1+ with mysqli/mysqlnd and MariaDB with local socket permission. It creates its own temporary data folder, disables TCP networking and stops the server on exit. No existing XAMPP server is needed. Tests execute code taken directly from Markdown, so inspect changes before running them.
+The tests run reviewed Python examples, C11 and C++17 examples with available compilers, Java examples with a JDK, PHP examples with the PHP CLI and SQL examples with in-memory SQLite. Missing runtimes are reported as skips. The optional macOS XAMPP integration requires PHP 8.1+ with mysqli/mysqlnd and MariaDB with local socket permission. It creates its own temporary data folder, disables TCP networking and stops the server on exit. No existing XAMPP server is needed. Tests execute code taken directly from Markdown, so inspect changes before running them.
 
 GitHub Actions runs the standard checks on Linux, Windows and macOS with Python 3.12, JDK 21 and PHP 8.3. The XAMPP integration is a local check. CI has read-only repository permissions and no publish step.
 
+## Judge testing
+
+See the [judge contract](docs/JUDGE.md). Never use the reviewed-example tests to run an untrusted submission. Run the suite in an isolated environment for untrusted repository changes. Cover previews, wrong answers, limits, denied sandbox capabilities and cleanup. Report simulated Docker checks separately from real isolated executions. CI does not enable a Docker judge.
+
 ## Preparing a local pack
 
-The [Agensi packaging guide](https://www.agensi.io/docs/packaging) describes multi-skill packs. The builder validates the repository and writes `dist/bca-agent-skills-v1.3.0-agensi.zip` from an explicit list of registered skill folders with allowlisted helpers and references, a pack README and the original MIT license. It compares each archived file to the intended bytes, checks ZIP integrity and prints SHA-256. An identical existing ZIP is checked again. Move a stale archive aside before rebuilding. Never zip the working tree or include exports. Local validation cannot establish marketplace acceptance.
+The [Agensi packaging guide](https://www.agensi.io/docs/packaging) describes multi-skill packs. The builder validates the repository and writes `dist/bca-agent-skills-v1.4.0-agensi.zip` from an explicit list of registered skill folders with allowlisted helpers and references, a pack README and the original MIT license. It compares each archived file to the intended bytes, checks ZIP integrity and prints SHA-256. An identical existing ZIP is checked again. Move a stale archive aside before rebuilding. Never zip the working tree or include exports. Local validation cannot establish marketplace acceptance.
 
 Before opening a pull request, inspect `git status --short` for unexpected files and run `git diff --check`. Keep release approval separate from preparing a candidate.

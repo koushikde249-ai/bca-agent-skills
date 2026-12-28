@@ -22,6 +22,8 @@ Default to session-only help. Never access or store history without explicit con
 
 ## Rules
 
+Use suitable isolation for untrusted code, including compilation. If unavailable, provide reproducible cases and expected results only.
+
 Use exam-preparation for written mocks. Stop immediately on finish or the requested count. Count explicit skips as zero and exclude a pending question on stop. With zero attempts report no score. Treat requests for clarification as pauses.
 
 - **One question at a time**: Always ask **exactly one** question per turn, then stop and wait for the student's reply. Never send a list of multiple questions.

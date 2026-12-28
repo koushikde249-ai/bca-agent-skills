@@ -164,6 +164,7 @@ def main() -> int:
                 path = sf.parent / "references" / resource
                 if resource.endswith(".md"):
                     check_links(path, errors)
+                    check_fixed_php_security(name, path.read_text(encoding="utf-8"), errors)
                 if not any(resource in data.decode("utf-8") for key, data in files.items() if key.endswith(".md")):
                     errors.append(f"{rel}: unreferenced resource {resource}")
         except (OSError, ValueError) as exc:
@@ -202,6 +203,15 @@ def main() -> int:
             if found != ({expected} if expected else set()):
                 errors.append(f"Trigger mismatch for {expected}: {prompt} -> {sorted(found)}")
 
+    if set(CASES) != set(SKILLS) | {None}:
+        errors.append("Routing inventory differs from installed skills")
+    for doc in ("README.md", "docs/AGENSI.md"):
+        path = ROOT / doc
+        if path.is_file():
+            content = path.read_text(encoding="utf-8")
+            for skill in SKILLS:
+                if skill not in content:
+                    errors.append(f"Missing {skill} from {doc}")
     if errors:
         print(f"\nValidation FAILED ({len(errors)} error(s)):")
         for e in errors:

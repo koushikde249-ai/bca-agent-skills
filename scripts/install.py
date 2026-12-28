@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import stat
@@ -12,14 +13,20 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("java-lab-helper", "php-mysql-debugger", "sql-lab-helper",
           "syllabus-tutor", "exam-preparation", "viva-practice",
-          "smart-study-coordinator", "study-notes-generator")
+          "smart-study-coordinator", "study-notes-generator",
+          "dsa-tutor", "python-lab-helper", "c-cpp-lab-helper", "operating-systems-tutor",
+          "computer-networks-tutor", "financial-management-tutor", "college-project-mentor",
+          "placement-preparation")
 STUDY = ("syllabus-tutor", "exam-preparation", "viva-practice", "smart-study-coordinator")
 REFERENCES = {
+    "php-mysql-debugger": ("examples.md",),
     "smart-study-coordinator": ("review.md", "profiles.md", "makaut-bca.json"),
     "study-notes-generator": ("formats.md",),
 }
 HELPERS = {
     "progress.py": STUDY,
+    "judge.py": ("java-lab-helper", "php-mysql-debugger", "sql-lab-helper", "dsa-tutor",
+                 "python-lab-helper", "c-cpp-lab-helper"),
     "notes.py": ("study-notes-generator", "smart-study-coordinator"),
 }
 # Project and personal directories respectively. See README for upstream sources.
@@ -59,7 +66,14 @@ def payload(name):
         for part in source.relative_to(ROOT).parents:
             check_path(ROOT / part)
         check_path(source)
-        yield relative, source.read_bytes()
+        data = source.read_bytes()
+        if relative == "references/makaut-bca.json":
+            blank = {"university": "MAKAUT", "program": "BCA", "edition": None,
+                     "status": "incomplete", "subjects": []}
+            # Reject duplicate keys, alternate encodings and hidden profile fields.
+            if data != (json.dumps(blank, indent=2) + "\n").encode("utf-8"):
+                raise ValueError("Only the blank MAKAUT profile can be distributed.")
+        yield relative, data
 
 
 def replace_confirmed(path, data):

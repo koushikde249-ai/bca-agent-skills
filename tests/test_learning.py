@@ -121,6 +121,15 @@ class PrivateHistory(LocalCLI):
         self.progress("delete", "--confirm")
         self.assertEqual(list(self.folder.iterdir()), [export])
 
+    def test_private_prompt_requires_all_fields(self):
+        self.progress("enable", "--consent")
+        self.progress("mistake", "--consent", stdin="A\n", success=False)
+        self.progress("mistake", "A", "--consent", success=False)
+        self.assertEqual(json.loads(self.progress("notebook")), [])
+        output = self.progress("mistake", "--consent", stdin="SQL\nMisconception\nRule\nTry again\n")
+        self.assertNotIn("Misconception", output)
+        self.assertEqual(json.loads(self.progress("notebook"))[0]["exercise"], "Try again")
+
     def test_unsafe_storage_refused(self):
         path = self.legacy()
         try:
@@ -192,6 +201,8 @@ class LearningTools(LocalCLI):
             notes.profile(data, sources)
         row["official_source_checked"] = True
         self.assertIn("1 subject", notes.profile(data, sources))
+        self.assertFalse(notes.supports("Term I", "Term II"))
+        self.assertFalse(notes.supports("BCA 101", "BCA 1010"))
         for changes in ({"subject": "Invented"}, {"exam_date": "2027-02-29"},
                         {"exam_date": "2027-02-27"}, {"semester": "Term V"}):
             with self.assertRaises(ValueError):

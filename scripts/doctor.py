@@ -5,13 +5,16 @@ from pathlib import Path
 import shutil
 import sys
 
-sys.dont_write_bytecode = True
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 if __package__:
     from . import install
 else:
     import install
 
 PROGRAMS = {
+    "cc": "For C examples use a C compiler such as GCC or Clang.",
+    "c++": "For C++ examples use a C++17 compiler.",
     "java": "Add the JDK bin folder to PATH.",
     "javac": "Choose a full JDK for compilation.",
     "php": "Add PHP CLI or your XAMPP bin folder to PATH.",

@@ -57,6 +57,8 @@ class InstallTests(LocalCLI):
                         md = folder / skill / "SKILL.md"
                         self.assertEqual(md.read_bytes(), (ROOT / ".agents/skills" / skill / "SKILL.md").read_bytes())
                         self.assertEqual((md.parent / "scripts/progress.py").exists(), skill in install.STUDY)
+                        for relative, content in install.payload(skill):
+                            self.assertEqual((md.parent / relative).read_bytes(), content)
         self.assertFalse(self.folder.exists())
 
     def test_interactive_subset(self):
@@ -145,7 +147,10 @@ class PackagingTests(LocalCLI):
         self.assertEqual(digest, package.build(self.home / "second.zip"))
         expected = {"LICENSE", "README.md"} | {name + "/SKILL.md" for name in install.SKILLS}
         expected.update(name + "/scripts/progress.py" for name in install.STUDY)
+        expected.update(name + "/scripts/judge.py" for name in (
+            "java-lab-helper", "php-mysql-debugger", "sql-lab-helper", "dsa-tutor", "python-lab-helper", "c-cpp-lab-helper"))
         expected.update({
+            "php-mysql-debugger/references/examples.md",
             "smart-study-coordinator/references/review.md",
             "smart-study-coordinator/references/profiles.md",
             "smart-study-coordinator/references/makaut-bca.json",
@@ -172,3 +177,15 @@ class PackagingTests(LocalCLI):
         original = package.manifest()
         with patch.object(install, "ROOT", clone):
             self.assertEqual(package.manifest(), original)
+            template = clone / ".agents/skills/smart-study-coordinator/references/makaut-bca.json"
+            template.write_text('{"subjects": ["private"]}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "blank MAKAUT"):
+                package.manifest()
+
+    def test_unexpected_metadata_rejected(self):
+        target = self.home / "pack.zip"
+        package.build(target)
+        with zipfile.ZipFile(target, "a") as archive:
+            archive.comment = b"extra private data"
+        with self.assertRaises(ValueError):
+            package.build(target)
