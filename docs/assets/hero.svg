@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 392" role="img" aria-labelledby="title desc">
+  <title id="title">BCA Agent Skills</title>
+  <desc id="desc">From your first program to your final viva. The project’s open book and code symbol shine beneath a cyan star, surrounded by orbital paths and circuit traces.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="392" rx="26"/></clipPath>
+    <linearGradient id="night" x2="1" y2=".5">
+      <stop stop-color="#0d1e3e"/><stop offset=".5" stop-color="#08142d"/><stop offset="1" stop-color="#121439"/>
+    </linearGradient>
+    <radialGradient id="pool">
+      <stop stop-color="#087bae" stop-opacity=".56"/><stop offset="1" stop-color="#087bae" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet">
+      <stop stop-color="#7744de" stop-opacity=".44"/><stop offset="1" stop-color="#583acc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aqua" x2="1" y2=".35">
+      <stop stop-color="#95f9ff"/><stop offset="1" stop-color="#40dce9"/>
+    </linearGradient>
+    <linearGradient id="ray">
+      <stop stop-color="#3de1f4" stop-opacity="0"/><stop offset=".4" stop-color="#58ecff"/><stop offset="1" stop-color="#aa88ff"/>
+    </linearGradient>
+    <linearGradient id="orbit" x2=".85" y2=".85">
+      <stop stop-color="#7ffaff"/><stop offset=".37" stop-color="#26c9fc" stop-opacity=".18"/><stop offset=".78" stop-color="#9176ff"/><stop offset="1" stop-color="#b09fff" stop-opacity=".3"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#7bd5ff" stroke-opacity=".087"/>
+      <circle r="1.4" fill="#8de1ff" opacity=".24"/>
+    </pattern>
+    <path id="spark" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/>
+    <g id="node">
+      <circle r="10" fill="currentColor" opacity=".12"/>
+      <circle r="4" fill="currentColor"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="392" fill="url(#night)"/>
+    <ellipse cx="842" cy="192" rx="330" ry="300" fill="url(#pool)"/>
+    <ellipse cx="1094" cy="280" rx="330" ry="300" fill="url(#violet)"/>
+    <ellipse cx="92" cy="464" rx="460" ry="200" fill="url(#pool)" opacity=".46"/>
+    <rect width="1200" height="392" fill="url(#grid)"/>
+    <!-- Circuit traces -->
+    <g stroke="url(#ray)" stroke-width="1.5" fill="none" stroke-linejoin="round" opacity=".48">
+      <path d="M468 392H590L691 291H760"/>
+      <path d="M363 392H561L679 274H717"/>
+      <path d="M517 0H644L712 68H775"/>
+      <path d="M1035 91H1090L1141 40H1200"/>
+      <path d="M1000 306H1060L1114 252H1200"/>
+      <path d="M1011 320H1071L1124 267H1200"/>
+    </g>
+    <g fill="#82eff7">
+      <circle cx="717" cy="274" r="3"/><circle cx="775" cy="68" r="3"/>
+      <circle cx="760" cy="291" r="3"/><circle cx="1090" cy="91" r="3"/>
+    </g>
+    <!-- Orbital paths around the book -->
+    <g transform="translate(932 197)">
+      <g fill="none">
+        <circle r="166" stroke="#8fe7ff" stroke-opacity=".18"/>
+        <circle r="153" stroke="#8fe7ff" stroke-width="2" stroke-dasharray="1 12" opacity=".35"/>
+        <circle r="138" fill="#062448" fill-opacity=".32" stroke="#6eceef" stroke-opacity=".28"/>
+        <ellipse rx="250" ry="95" transform="rotate(-20)" stroke="url(#orbit)" stroke-width="2"/>
+        <ellipse rx="257" ry="104" transform="rotate(-20)" stroke="url(#orbit)" opacity=".34"/>
+      </g>
+      <use xlink:href="#node" x="-212" y="120" color="#63f8f5"/>
+      <use xlink:href="#node" x="224" y="-46" color="#c1abff"/>
+      <use xlink:href="#node" x="111" y="123" color="#ae9aff"/>
+      <use xlink:href="#spark" x="-182" y="-70" fill="#8ef9ff"/>
+      <use xlink:href="#spark" x="181" y="103" fill="#bdacff"/>
+      <use xlink:href="#spark" transform="translate(-118 144) scale(.65)" fill="#83f6ff"/>
+      <use xlink:href="#spark" transform="translate(158 -152) scale(.68)" fill="#aebaff"/>
+      <!-- Vector rendition of the original BCA Agent Skills mark -->
+      <g transform="translate(-161 -146) scale(.63)">
+        <path fill="#60e2ef" d="M256 79 267 109 297 120 267 131 256 162 245 131 215 120 245 109Z"/>
+        <path fill="#f5f7ff" d="M93 180 149 166 200 171 251 197V349L204 324 149 320 93 333Z"/>
+        <path fill="#ddecff" d="M261 197 312 171 363 166 419 180V333L363 320 308 324 261 349Z"/>
+        <g fill="none" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">
+          <path stroke="#11254a" d="M185 220 145 256 185 291M327 220 367 256 327 291"/>
+          <path stroke="#0c91aa" d="M271 219 240 292"/>
+          <path stroke="#60e2ef" stroke-width="9" d="M107 358 149 351 206 359 256 381 306 359 363 351 405 358"/>
+        </g>
+      </g>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <path fill="none" stroke="#5fecf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m71 91 10 10-10 10m17 0h13"/>
+      <text x="119" y="108" fill="#a0e7f6" font-size="17" font-weight="bold" letter-spacing="3.2">BACHELOR OF COMPUTER APPLICATIONS</text>
+      <text x="64" y="211" fill="#f6f9ff" font-size="81" font-weight="bold" letter-spacing="-3" word-spacing="7">BCA Agent <tspan fill="url(#aqua)">Skills</tspan></text>
+      <text x="70" y="274" fill="#d6e6fc" font-size="32" letter-spacing="-.5">From your first program to your final viva.</text>
+    </g>
+    <rect x="1" y="1" width="1198" height="390" rx="25" fill="none" stroke="#86caf4" stroke-width="2" opacity=".16"/>
+  </g>
+</svg>
