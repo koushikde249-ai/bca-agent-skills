@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="281" height="26" viewBox="0 0 281 26">
+  <title>v1.4.0 release checks passed on Windows, macOS and Linux</title>
+  <rect x=".5" y=".5" width="280" height="25" rx="7" fill="#102241" stroke="#3d5478"/>
+  <path stroke="#436084" d="M71 1v24"/>
+  <g fill="none" stroke="#66e6eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m81 13 3 3 6-7m74 4 3 3 6-7m59 4 3 3 6-7"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#f6f9ff">
+    <text x="10" y="17" fill="#85f5fa">v1.4.0 CI</text>
+    <text x="95" y="17">Windows</text>
+    <text x="177" y="17">macOS</text>
+    <text x="244" y="17">Linux</text>
+  </g>
+</svg>
