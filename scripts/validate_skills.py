@@ -7,76 +7,21 @@ Usage:
 
 from __future__ import annotations
 
+import os
 import pathlib
 import re
 import sys
 
+if __package__:
+    from .install import SKILLS, STUDY
+    from .routing import CASES, candidates
+else:
+    from install import SKILLS, STUDY
+    from routing import CASES, candidates
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / ".agents" / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-
-TRIGGER_TESTS = [
-    (
-        "java-lab-helper",
-        "Write a Java lab program to check palindrome and test it.",
-        ["java", "lab", "program", "test"],
-    ),
-    (
-        "java-lab-helper",
-        "Help me fix and compile my Java lab assignment using javac.",
-        ["java", "lab", "fix", "compil"],
-    ),
-    (
-        "php-mysql-debugger",
-        "My PHP + MySQL login query fails with headers already sent and SQL error.",
-        ["php", "mysql", "login", "sql", "error"],
-    ),
-    (
-        "php-mysql-debugger",
-        "Debug my PHP CRUD form using prepared statements.",
-        ["php", "crud", "form", "prepared statements", "debug"],
-    ),
-    (
-        "viva-practice",
-        "Take my OOP and DBMS viva one question at a time with score.",
-        ["viva", "oop", "dbms", "one question at a time", "score"],
-    ),
-    (
-        "viva-practice",
-        "Run a mock oral exam on Java code-output prediction.",
-        ["mock oral", "java", "code-output", "viva"],
-    ),
-    (
-        "syllabus-tutor",
-        "Teach my uploaded syllabus one topic at a time with analogies and wait for Next Topic.",
-        ["teach", "uploaded syllabus", "one topic at a time", "analogies", "next topic"],
-    ),
-    (
-        "syllabus-tutor",
-        "Explain the next unit from my syllabus in detailed Bengali with practice questions.",
-        ["syllabus", "bengali", "practice questions", "detailed"],
-    ),
-    (
-        "exam-preparation",
-        "Analyze my uploaded previous-year papers and create a model paper and revision plan.",
-        ["analyze", "previous-year", "model paper", "revision plan"],
-    ),
-    (
-        "exam-preparation",
-        "Build a mock test with answer key and topic priorities from my syllabus and past papers.",
-        ["mock test", "answer key", "topic priorities", "past"],
-    ),
-    (
-        "sql-lab-helper",
-        "Teach SQL INNER JOIN, GROUP BY aggregation, and 3NF normalization on an isolated test database.",
-        ["sql", "join", "aggregation", "normalization", "isolated"],
-    ),
-    (
-        "sql-lab-helper",
-        "Help me run and verify a database practical query with subqueries and HAVING.",
-        ["sql", "database practical", "quer", "verify"],
-    ),
-]
 
 SECRET_PATTERNS = [
     ("API key/token", re.compile(r"(?i)(api[_-]?key|access[_-]?token|secret[_-]?key|ghp_|sk-[a-zA-Z0-9]{10,}|AIza[0-9A-Za-z_-]{20,})")),
@@ -87,24 +32,21 @@ SECRET_PATTERNS = [
 
 
 def parse_frontmatter(text: str, path: pathlib.Path) -> tuple[str, str]:
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    if not m:
-        raise ValueError(f"{path}: missing YAML frontmatter block")
-    fm = m.group(1)
-
-    nm = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
-    if not nm:
-        raise ValueError(f"{path}: missing frontmatter 'name'")
-    name = nm.group(1)
-
-    folded = re.search(r"^description:\s*>[-+]?\s*\n((?:[ \t]+.+\n?)+)", fm, re.M)
-    if folded:
-        desc = " ".join(line.strip() for line in folded.group(1).splitlines())
-    else:
-        plain = re.search(r"^description:\s*(.+)$", fm, re.M)
-        if not plain:
-            raise ValueError(f"{path}: missing frontmatter 'description'")
-        desc = plain.group(1).strip().strip("'\"")
+    """Check the project's two-field YAML subset, without a YAML dependency."""
+    match = re.fullmatch(
+        r"---\nname: ([a-z0-9-]+)\ndescription: (?:>[-+]?\n((?:  [^ \t\n][^\n]*\n)+)|([^\n]+)\n)---\n(.+)",
+        text, re.S,
+    )
+    if not match:
+        raise ValueError(f"{path}: expected name and description in project frontmatter format")
+    name, folded, plain, body = match.groups()
+    if len(name) > 64 or not NAME_RE.fullmatch(name) or name in {"no", "yes", "on", "off", "true", "false", "null"} or name.isdigit():
+        raise ValueError(f"{path}: invalid skill name")
+    if plain and (not plain[0].isalpha() or ": " in plain or " #" in plain or plain.endswith(":")):
+        raise ValueError(f"{path}: use a folded description for special YAML characters")
+    desc = " ".join(line.strip() for line in (folded or plain).splitlines())
+    if not 1 <= len(desc) <= 1024 or not body.strip():
+        raise ValueError(f"{path}: expected a 1..1024 character description and instructions")
     return name, desc
 
 
@@ -121,7 +63,7 @@ def check_links(doc_path: pathlib.Path, errors: list[str]) -> None:
         if not clean:
             continue
         resolved = (doc_path.parent / clean).resolve()
-        if not resolved.exists():
+        if not resolved.is_relative_to(ROOT) or not resolved.exists():
             errors.append(f"Broken link in {doc_path.relative_to(ROOT)}: {target}")
 
 
@@ -147,7 +89,6 @@ def check_fixed_php_security(skill_name: str, text: str, errors: list[str]) -> N
 
 def main() -> int:
     errors: list[str] = []
-    warnings: list[str] = []
     descriptions: dict[str, str] = {}
 
     if not SKILLS_DIR.is_dir():
@@ -155,6 +96,11 @@ def main() -> int:
         return 1
 
     skill_files = sorted(SKILLS_DIR.glob("*/SKILL.md"))
+    for name in sorted(set(SKILLS) - {p.parent.name for p in skill_files}):
+        errors.append(f"Missing required skill {name}")
+    for folder in SKILLS_DIR.iterdir():
+        if folder.is_dir() and folder.name not in SKILLS:
+            errors.append(f"Unregistered skill folder {folder.name}")
     if not skill_files:
         print("ERROR: no SKILL.md files found")
         return 1
@@ -164,7 +110,14 @@ def main() -> int:
     for sf in skill_files:
         folder = sf.parent.name
         rel = sf.relative_to(ROOT)
-        text = sf.read_text(encoding="utf-8")
+        if sf.is_symlink() or sf.parent.is_symlink():
+            errors.append(f"{rel}: refusing linked skill")
+            continue
+        try:
+            text = sf.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            errors.append(f"{rel}: cannot read as UTF-8")
+            continue
 
         if not NAME_RE.match(folder):
             errors.append(f"{rel}: folder name '{folder}' must be lowercase hyphenated")
@@ -177,8 +130,8 @@ def main() -> int:
 
         if name != folder:
             errors.append(f"{rel}: frontmatter name '{name}' != folder '{folder}'")
-        if not (50 <= len(desc) <= 450):
-            errors.append(f"{rel}: description length {len(desc)} outside 50..450 chars")
+        if len(desc) < 50:
+            errors.append(f"{rel}: description length {len(desc)} below project minimum of 50 chars")
         if name in descriptions:
             errors.append(f"{rel}: duplicate skill name '{name}'")
         descriptions[name] = desc.lower()
@@ -193,49 +146,45 @@ def main() -> int:
         if not re.search(r"(?i)(bengali|বাংলা)", text):
             errors.append(f"{rel}: missing Bengali language guidance")
 
+        if name in STUDY and not all(term in text for term in ("explicit consent", "scripts/progress.py", "session-only")):
+            errors.append(f"{rel}: missing optional tracking safeguards")
+        if not re.search(r"(?i)never claim|never say", text):
+            errors.append(f"{rel}: missing honest verification guidance")
         check_fixed_php_security(name, text, errors)
         check_links(sf, errors)
-        print(f"  OK  {name:<20} desc={len(desc):>3} chars, lines={len(text.splitlines()):>3}")
+        print(f"  Checked  {name:<20} desc={len(desc):>3} chars, lines={len(text.splitlines()):>3}")
 
-    # Check relative links in root markdown docs
-    for doc_name in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md"):
+    for doc_name in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/AGENSI.md"):
         doc = ROOT / doc_name
-        if doc.exists():
+        if doc.is_file():
             check_links(doc, errors)
-
-    # Secrets / PII scan across working tree (excluding .git)
-    for p in sorted(ROOT.rglob("*")):
-        if ".git" in p.parts or p.is_dir():
-            continue
-        if p == pathlib.Path(__file__).resolve():
-            continue
-        content = p.read_text(encoding="utf-8", errors="ignore")
-        for label, pat in SECRET_PATTERNS:
-            for m in pat.finditer(content):
-                ln = content.count("\n", 0, m.start()) + 1
-                errors.append(f"Secret/PII hit ({label}) in {p.relative_to(ROOT)}:{ln}: {m.group(0)}")
-
-    # Trigger-routing overlap check across all currently installed skills
-    print("\nChecking skill trigger routing:")
-    for expected, prompt, keywords in TRIGGER_TESTS:
-        if expected not in descriptions:
-            continue
-        scores = {n: sum(1 for kw in keywords if kw in d) for n, d in descriptions.items()}
-        best_score = max(scores.values())
-        winners = [n for n, s in scores.items() if s == best_score]
-        if expected not in winners or best_score < 2:
-            errors.append(f"Trigger mismatch for {expected}: '{prompt}' -> {scores}")
-            print(f"  FAIL [{expected}] {scores}  '{prompt[:52]}...'")
-        elif len(winners) > 1:
-            warnings.append(f"Trigger tie for {expected} ({winners}): '{prompt}' -> {scores}")
-            print(f"  WARN [{expected}] tie={winners} {scores}  '{prompt[:46]}...'")
         else:
-            print(f"  PASS [{expected}] {scores[expected]}/{len(keywords)}  '{prompt[:54]}...'")
+            errors.append(f"Missing {doc_name}")
 
-    if warnings:
-        print(f"\nWarnings ({len(warnings)}):")
-        for w in warnings:
-            print(f"  - {w}")
+    # Skip private records and generated artifacts. Never echo matching values.
+    ignored = {".git", ".venv", "dist", "__pycache__", ".bca-agent-skills"}
+    for directory, dirs, files in os.walk(ROOT):
+        parent = pathlib.Path(directory)
+        dirs[:] = [d for d in dirs if d not in ignored]
+        for filename in files:
+            p = parent / filename
+            if p.is_symlink() or filename.startswith("bca-progress") or p == pathlib.Path(__file__).resolve():
+                continue
+            try:
+                content = p.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            for label, pat in SECRET_PATTERNS:
+                for m in pat.finditer(content):
+                    ln = content.count("\n", 0, m.start()) + 1
+                    errors.append(f"Secret/PII hit ({label}) in {p.relative_to(ROOT)}:{ln}")
+
+    print(f"Checking {sum(map(len, CASES.values()))} offline routing cases...")
+    for expected, prompts in CASES.items():
+        for prompt in prompts:
+            found = candidates(prompt, descriptions)
+            if found != ({expected} if expected else set()):
+                errors.append(f"Trigger mismatch for {expected}: {prompt} -> {sorted(found)}")
 
     if errors:
         print(f"\nValidation FAILED ({len(errors)} error(s)):")

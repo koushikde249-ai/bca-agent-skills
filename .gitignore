@@ -24,3 +24,12 @@ vendor/
 # Logs & temporary files
 *.log
 tmp/
+
+# Python, local builds and private study records (including SQLite sidecars)
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+.bca-agent-skills/
+bca-progress.sqlite3*
+bca-progress-*.json

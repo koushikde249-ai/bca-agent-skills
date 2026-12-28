@@ -1,44 +1,33 @@
-# Contributing to bca-agent-skills
+# Contributing to BCA Agent Skills
 
-Thanks for helping make BCA lab prep clearer, safer, and more honest!
+Use a feature branch. Keep changes focused and include the behavior you tested, your operating system, runtime versions, failures and skips in your pull request. Never submit student data, credentials or personal machine paths.
 
-## Repository Layout
+## Editing a skill
 
-Each skill lives in its own folder under `.agents/skills/`:
+1. Edit `.agents/skills/<name>/SKILL.md`. Follow the [Agent Skills specification](https://agentskills.io/specification). The dependency-free validator supports a deliberately narrow YAML format. Use a lowercase hyphenated name matching the folder (1–64 characters), then a folded description of 50–1024 characters. The 50-character minimum is a project convention. Keep the instruction body focused.
+2. Describe the intent in English and Bengali. Give a realistic input and result, steps, common mistakes and routing boundaries. Support বাংলা and English. Ask for missing material. Label predictions and unexecuted examples. Preserve the tutor pause, written-test answer gate and one-question viva format.
+3. Use prepared statements and environment-based configuration for PHP database examples. Review runnable code before testing. Use only disposable sample data. Never connect tests to an existing database.
+4. Update [routing cases](scripts/routing.py) and [regressions](tests/test_skills.py). Include positive prompts in both languages and a nearby negative prompt. For a new skill or resource, update the explicit [installer inventory](scripts/install.py), package tests, [pack guide](docs/AGENSI.md) and [README](README.md).
+5. Keep the tracker optional. Edit the single source [progress.py](scripts/progress.py). Installation and packaging copy it into each study skill. Test with a temporary home directory. Preserve existing student records and require consent before persistence.
 
-```text
-.agents/skills/<skill-name>/
-└── SKILL.md
+## Local checks
+
+From the repository root, use Python 3.9+ with standard SQLite support. Windows users can substitute `py -3` for `python3`.
+
+```sh
+python3 scripts/validate_skills.py
+python3 -m unittest discover -s tests -v
+python3 scripts/package.py
 ```
 
-Use lowercase, hyphenated names (for example, `sql-join-helper`).
+The validator checks the six required names, frontmatter, examples, language and consent guidance, relative links, selected PHP mistakes and possible secrets. Its routing checks compare phrases in prompts with actual skill descriptions. These are offline checks. Record host version, scope, prompt and observed result separately before upgrading a compatibility claim.
 
-## Skill Requirements
+The tests run Java examples with a JDK, PHP examples with the PHP CLI and SQL examples with in-memory SQLite. Missing runtimes are reported as skips. The optional macOS XAMPP integration requires PHP 8.1+ with mysqli/mysqlnd and MariaDB with local socket permission. It creates its own temporary data folder, disables TCP networking and stops the server on exit. No existing XAMPP server is needed. Tests execute code taken directly from Markdown, so inspect changes before running them.
 
-Every `SKILL.md` must include:
+GitHub Actions runs the standard checks on Linux, Windows and macOS with Python 3.12, JDK 21 and PHP 8.3. The XAMPP integration is a local check. CI has read-only repository permissions and no publish step.
 
-1. **YAML frontmatter** with `name` and `description`:
-   - `name`: Matches the folder name (lowercase, hyphenated).
-   - `description`: Clear third-person summary of what the skill does and when an agent should trigger it.
-2. **Clear numbered steps** that an agent can follow reliably.
-3. **One example input and output** demonstrating the skill in action.
-4. **Repository rules**:
-   - Support simple Bengali (বাংলা) or simple English, matching the student's preference.
-   - Never invent syllabus topics, exam marks, or past exam questions.
-   - Never claim code compiles or works unless it was actually run (if you could not run an example, explicitly state that in the skill and include local verification steps).
-   - Any PHP/MySQL code must use prepared statements (`mysqli` or `PDO`)—never string-concatenated SQL—and read credentials from environment variables (`getenv()`), never hardcoded passwords.
-   - Check common local runtime paths (for example, `/Library/Java/JavaVirtualMachines` for Java and `/Applications/XAMPP/xamppfiles/bin/php` on macOS XAMPP) before stating a tool is unavailable.
+## Preparing a local pack
 
-## How to Submit a Change
+The [Agensi packaging guide](https://www.agensi.io/docs/packaging) describes multi-skill packs. The builder validates the repository and writes `dist/bca-agent-skills-v1.2.0-agensi.zip` from an explicit list of six skill folders, three copies of the helper, a pack README and the original MIT license. It compares each archived file to the intended bytes, checks ZIP integrity and prints SHA-256. An identical existing ZIP is checked again. Move a stale archive aside before rebuilding. Never zip the working tree or include exports. Local validation cannot establish marketplace acceptance.
 
-1. Fork this repository and create a branch for your skill or edit.
-2. Add or update `.agents/skills/<skill-name>/SKILL.md` (and update the skills table in [README.md](README.md) if adding a new skill).
-3. Run the automated validator (Python standard library only, no installs required):
-   ```bash
-   python3 scripts/validate_skills.py
-   ```
-4. Check that:
-   - Frontmatter YAML is valid and `name` matches the directory name.
-   - No real secrets, passwords, `.class` files, or `.env` files are committed.
-   - Any test output shown in an example is genuinely observed output (include the runtime version if helpful).
-5. Open a Pull Request describing what you added and how you tested it.
+Before opening a pull request, inspect `git status --short` for unexpected files and run `git diff --check`. Keep release approval separate from preparing a candidate.

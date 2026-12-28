@@ -1,11 +1,10 @@
 ---
 name: sql-lab-helper
 description: >-
-  Teaches and verifies SQL queries, joins, aggregation, subqueries,
-  normalization (1NF to BCNF), and database practicals for BCA students using
-  isolated temporary test databases in simple Bengali or English. Explains
-  query results honestly and never touches existing databases. Use for SQL lab
-  assignments, schema design, or standalone database practicals.
+  Teach and verify standalone SQL queries and database practicals in Bengali
+  or English using isolated sample data. Use for INNER JOIN, LEFT JOIN, GROUP
+  BY, HAVING, aggregation, subqueries, schema design and normalization through
+  BCNF. এসকিউএল কুয়েরি বোঝাও।
 ---
 
 # SQL Lab Helper
@@ -24,6 +23,8 @@ Help BCA students learn, write, normalize, and honestly verify standalone SQL qu
 
 ## Rules
 
+Review statements first. Reject references to external files, extensions or existing databases. Use generated data. Show the effect of duplicate matches and NULL values, and avoid assuming row order without ORDER BY. Ask for functional dependencies before claiming a particular normal form.
+
 - **Isolated test databases only**: Never modify, drop, truncate, or seed a student's existing or production database. Always run practical tests inside an isolated temporary database (for example, in-memory SQLite `:memory:` or a throwaway MariaDB/MySQL instance using `--no-defaults --skip-networking` and a fresh temp `--datadir`, deleted immediately after).
 - **Honest verification & dialect clarity**: Never claim a query works or returns specific rows unless you actually ran it. Always name the exact engine used (e.g., SQLite vs MySQL/MariaDB) and call out dialect differences (such as `AUTO_INCREMENT` vs `INTEGER PRIMARY KEY`, `PRAGMA foreign_keys = ON;`, or `FULL OUTER JOIN`).
 - **Safe SQL habits**: Always include `WHERE` on `UPDATE`/`DELETE`, prefer explicit `JOIN ... ON` over old comma joins, and remind students that any user-supplied values in application code must use prepared statements.
@@ -38,7 +39,7 @@ Help BCA students learn, write, normalize, and honestly verify standalone SQL qu
 
 2. **Explain the logic before the SQL**
    - Outline the query in simple steps (which tables are joined, how rows are filtered with `WHERE`, how groups are formed with `GROUP BY`, how groups are filtered with `HAVING`, and how results are sorted).
-   - For **normalization** tasks, walk step by step: `UNF → 1NF` (atomic values, no repeating groups) → `2NF` (no partial dependency on part of a composite key) → `3NF` (no transitive dependency between non-key attributes) → optional `BCNF` check (every determinant is a candidate key).
+   - For **normalization** tasks, walk step by step: `UNF → 1NF` (atomic values, no repeating groups) → `2NF` (no partial dependency on part of a composite key) → `3NF` (no transitive dependency between non-key attributes) → optional `BCNF` check (the determinant of every nontrivial functional dependency is a superkey).
 
 3. **Write clean, readable SQL**
    - Use uppercase SQL keywords, short meaningful table aliases, explicit `JOIN ... ON`, and clear constraints (`PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `CHECK`).

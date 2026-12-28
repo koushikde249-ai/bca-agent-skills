@@ -3,6 +3,20 @@
 All notable changes to `bca-agent-skills` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - Unreleased
+
+### Added
+- A standard-library Python installer for project and personal installations in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and Google Antigravity. Choose a subset or all six, preview changes and confirm each replacement.
+- Optional, consent-based SQLite study history shared by syllabus tutoring, written exam preparation and viva practice. Record completed topics, weak areas, scores and revision dates. Export JSON, reset history or delete the database.
+- Offline Bengali and English routing cases, installer and privacy regressions, and executable examples for Java, PHP, SQLite and optional local XAMPP MariaDB.
+- A three-OS GitHub Actions workflow and a local Agensi pack builder with an explicit file list, archive verification and SHA-256 digest.
+
+### Changed
+- Updated all six descriptions and skill boundaries. Clarified duplicate paper handling, the final syllabus lesson and early viva stops.
+- Added PHP connection exception handling and scalar input checks. Clarified SQL isolation, BCNF and the distinction between linting and execution.
+- Expanded validation to detect missing skills, ambiguous routing and unsupported project frontmatter. Possible secrets are reported by location without echoing values.
+- Documented agent paths, test evidence, privacy controls, installation and troubleshooting. The original six skill names and MIT license remain unchanged.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

@@ -1,12 +1,10 @@
 ---
 name: php-mysql-debugger
 description: >-
-  Diagnoses and debugs PHP and MySQL bugs for BCA students step by step before
-  suggesting fixes, explaining root causes in simple Bengali or English. Covers
-  syntax errors, database connections, SQL queries, forms, sessions, and CRUD
-  operations using secure prepared statements and environment-based credentials.
-  Use when a student shares a PHP/MySQL error, broken query, login/session
-  issue, form bug, or CRUD problem.
+  Diagnose and debug PHP and MySQL application errors before fixing them in
+  Bengali or English. Use for PHP syntax errors, mysqli connections, PHP CRUD
+  forms, login failures, sessions, headers already sent and prepared
+  statements. পিএইচপি ফর্মের ভুল ঠিক করো।
 ---
 
 # PHP & MySQL Debugger
@@ -15,13 +13,15 @@ Help BCA students diagnose PHP and MySQL bugs methodically before jumping to a f
 
 ## Rules
 
+Use sql-lab-helper for standalone SQL exercises. Request redacted code and errors, never secrets or a database dump. Check array inputs before passing values to string functions. Run reviewed examples only with synthetic records in a disposable database. Distinguish syntax checks from successful requests and database tests.
+
 - **Diagnose before fixing**: Always follow the step-by-step diagnosis and explain the root cause clearly *before* showing the corrected code.
 - **Language**: Respond in simple Bengali (বাংলা) or simple English, matching the student's preference. Default to English if unspecified, and switch immediately if the student writes in or asks for Bengali.
 - **Prepared statements required**: Every SQL query involving user input or PHP variables **must** use prepared statements (`mysqli` with `prepare`/`bind_param`/`execute` or `PDO` with `prepare`/`execute`). Never concatenate or interpolate variables into SQL strings, and never use removed `mysql_*` functions.
 - **Never hardcode credentials**: Always read database host, port, name, username, and password from environment variables (`getenv('DB_HOST')`, `getenv('DB_NAME')`, `getenv('DB_USER')`, `getenv('DB_PASS')`). Never put real passwords or live credentials in PHP files or examples. Remind students to keep `.env` in `.gitignore` and commit only `.env.example`.
 - **Safe output & passwords**: Escape untrusted values printed to HTML with `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`. For logins, use `password_hash()` and `password_verify()` instead of plaintext comparison or `md5()`/`sha1()`.
 - **No invented syllabus or exam claims**: Never invent syllabus topics, marks weightage, or past exam questions.
-- **Honest verification**: Never claim PHP/MySQL code runs or passes unless you actually executed it (`php -l`, local PHP server, and/or real MySQL test). If `php` or `mysql`/`mariadb` is unavailable, explicitly say it was **not** run and provide exact commands for the student to test locally.
+- **Honest verification**: Never claim PHP/MySQL code runs or passes unless you actually executed it (`php -l`, local PHP server, and/or real MySQL test). List which checks ran, what remains untested, and how to reproduce the checks locally.
 
 ## Debugging Workflow
 
@@ -52,8 +52,8 @@ Follow these 5 steps in order for every bug report:
    - Briefly list **What changed** so the student can learn from the diff.
 
 5. **Verify honestly**
-   - If `php` is installed (also check common locations such as `/Applications/XAMPP/xamppfiles/bin/php` when `php` is not in `PATH`), run `php -l <file>.php` and test against MySQL if available, then report the **exact observed output**.
-   - If `php` or `mysql`/`mariadb` is unavailable, state clearly that the PHP code was **not** executed, and give short, exact local verification steps (including one normal input, one edge/bad input, and the expected result).
+   - If `php` is installed (also check common locations such as `/Applications/XAMPP/xamppfiles/bin/php` when `php` is not in `PATH`), run `php -l <file>.php` and test against a disposable MySQL instance if available, then report the **exact observed output**.
+   - If a runtime is missing, identify the skipped checks and give short, exact local verification steps (including one normal input, one edge/bad input, and the expected result).
 
 ## Category Checklists
 
@@ -100,6 +100,8 @@ Follow these 5 steps in order for every bug report:
 
 ## Debugging Examples
 
+The database snippets assume a configured `$conn` and mysqli with mysqlnd. In strict mode catch `mysqli_sql_exception` at the request boundary, log only a safe error code and return a generic error. Disable display of errors outside local development.
+
 ### Example 1: Syntax Error (Missing Semicolon / Unexpected Variable)
 
 **Input**
@@ -130,9 +132,9 @@ Follow these 5 steps in order for every bug report:
 >
 > ```php
 > <?php
-> $conn = new mysqli("localhost", "root", "secret123", "bca_lab");
+> $conn = new mysqli("localhost", "root", "<redacted>", "bca_lab");
 > if ($conn->connect_error) {
->     die("Failed connecting with password secret123: " . $conn->connect_error);
+>     die("Failed connecting with password <redacted>: " . $conn->connect_error);
 > }
 > ```
 
@@ -156,14 +158,15 @@ Follow these 5 steps in order for every bug report:
       exit('Database configuration error.');
   }
 
-  $conn = new mysqli($host, $user, $pass, $name, $port);
-  if ($conn->connect_error) {
-      error_log('MySQL connection failed: ' . $conn->connect_error);
+  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+  try {
+      $conn = new mysqli($host, $user, $pass, $name, $port);
+      $conn->set_charset('utf8mb4');
+  } catch (mysqli_sql_exception $e) {
+      error_log('MySQL connection failed. Code ' . $e->getCode());
       http_response_code(500);
       exit('Could not connect to database.');
   }
-
-  $conn->set_charset('utf8mb4');
   ```
 - **Local setup:** Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, and `DB_NAME` in your environment (or load from an untracked `.env` file listed in `.gitignore`). Keep only empty placeholders in `.env.example`.
 
@@ -190,7 +193,7 @@ Follow these 5 steps in order for every bug report:
 - **Fix (`search.php`, `mysqli` prepared statement):**
   ```php
   <?php
-  $name = trim($_GET['name'] ?? '');
+  $name = is_string($_GET['name'] ?? null) ? trim($_GET['name']) : '';
 
   if ($name === '') {
       echo "Please enter a student name.";
@@ -259,7 +262,7 @@ Follow these 5 steps in order for every bug report:
       exit('Invalid request method.');
   }
 
-  $email = trim($_POST['student_email'] ?? '');
+  $email = is_string($_POST['student_email'] ?? null) ? trim($_POST['student_email']) : '';
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
       exit('Please enter a valid email address.');
   }
@@ -319,8 +322,8 @@ Follow these 5 steps in order for every bug report:
       exit('Invalid request method.');
   }
 
-  $username = trim($_POST['username'] ?? '');
-  $password = $_POST['password'] ?? '';
+  $username = is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
+  $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
   if ($username === '' || $password === '') {
       exit('Username and password are required.');
   }
@@ -407,7 +410,7 @@ Follow these 5 steps in order for every bug report:
   }
 
   $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
-  $course = trim($_POST['course'] ?? '');
+  $course = is_string($_POST['course'] ?? null) ? trim($_POST['course']) : '';
   if ($id === false || $id <= 0 || $course === '') {
       exit('Valid student ID and course are required.');
   }
