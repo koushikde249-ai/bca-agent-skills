@@ -3,6 +3,22 @@
 All notable changes to `bca-agent-skills` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] — Expanded Toolkit (unreleased)
+
+- Added eight bilingual skills for DSA, Python, C/C++, operating systems, networks, financial management, project mentoring and placement preparation.
+- Expanded the coordinator, offline routing cases, installer, setup doctor, validation and pack inventory for all 16 skills.
+- Added a preview-first judge for Python, C, C++, Java, PHP and SQLite. Optional execution requires an operator-verified local Linux Docker/runsc setup. No direct host fallback.
+- Added executable examples, worked-answer checks, sandbox protocol simulations, resource limit checks and CI diagnostics.
+- Moved the existing PHP examples to a bundled reference, added prompt-based notebook input, strengthened source matching and rejected populated profile templates and noncanonical ZIP metadata.
+- Local verification on macOS passed all 52 tests under Python 3.9.6 and 3.12.16. Live Docker/runsc execution, full agent integrations and Windows and Linux CI remain unverified.
+
+## [1.3.0] — Smart Learning (unreleased)
+
+- Added smart-study-coordinator and study-notes-generator with Bengali and English examples, source checks, Markdown and HTML export, and local PDF guidance.
+- Added a read-only setup doctor and an incomplete MAKAUT BCA template with checked source fields and separate planning dates.
+- Extended opt-in history with transactional migration, spaced review, mastery estimates, mistake practice and full JSON export. Retained the v1.2 study table and export command.
+- Included selected references and standalone helpers in installation and deterministic packs.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

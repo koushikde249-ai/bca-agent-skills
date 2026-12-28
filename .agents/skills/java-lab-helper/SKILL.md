@@ -12,6 +12,8 @@ Help BCA students understand, write, and verify Java lab programs clearly and ho
 
 ## Rules
 
+Use suitable isolation for untrusted code, including compilation. If unavailable, provide reproducible cases and expected results only. For single-file console tasks, preview tests with `scripts/judge.py` from the installed skill or repository root.
+
 For oral questions about Java code, use viva-practice. Review code for side effects before execution. Compile in a fresh temporary directory with a time limit. Test EOF and out-of-range numbers where relevant. Report compilation and runtime failures separately.
 
 - **Language**: Respond in simple Bengali (বাংলা) or simple English, matching the student's preference. Default to English if unspecified, and switch immediately if the student writes in or asks for Bengali.
@@ -35,7 +37,7 @@ For oral questions about Java code, use viva-practice. Review code for side effe
    - Use `Scanner` for console input when appropriate, handle invalid or edge-case inputs safely (for example, non-integer input, `0`, negative numbers, empty strings), and close `Scanner` when done.
 
 4. **Compile and test the program**
-   - Save the file in the workspace (or a temporary folder if the student only asked for a snippet) and compile and run it:
+   - For trusted examples or inside suitable isolation, use a fresh temporary folder and run the following commands. The bundled judge expects an unpackaged `Main` class.
      ```bash
      javac <ClassName>.java
      java <ClassName>

@@ -23,6 +23,8 @@ Help BCA students learn, write, normalize, and honestly verify standalone SQL qu
 
 ## Rules
 
+Use suitable isolation for untrusted code, including compilation. If unavailable, provide reproducible cases and expected results only. Preview single SQLite queries with `python3 scripts/judge.py sql` from the installed skill or repository root.
+
 Review statements first. Reject references to external files, extensions or existing databases. Use generated data. Show the effect of duplicate matches and NULL values, and avoid assuming row order without ORDER BY. Ask for functional dependencies before claiming a particular normal form.
 
 - **Isolated test databases only**: Never modify, drop, truncate, or seed a student's existing or production database. Always run practical tests inside an isolated temporary database (for example, in-memory SQLite `:memory:` or a throwaway MariaDB/MySQL instance using `--no-defaults --skip-networking` and a fresh temp `--datadir`, deleted immediately after).

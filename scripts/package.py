@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a deterministic, allowlisted Agensi skill pack after validation."""
 import hashlib
+import io
 from pathlib import Path
 import sys
 import zipfile
@@ -11,7 +12,7 @@ else:
     import install
     import validate_skills
 
-TARGET = install.ROOT / "dist" / "bca-agent-skills-v1.2.0-agensi.zip"
+TARGET = install.ROOT / "dist" / "bca-agent-skills-v1.4.0-agensi.zip"
 
 
 def manifest():
@@ -50,14 +51,20 @@ def build(path):
     install.check_path(path.parent)
     install.check_path(path)
     path.parent.mkdir(exist_ok=True)
+    canonical = io.BytesIO()
+    with zipfile.ZipFile(canonical, "w") as archive:
+        for name, data in sorted(files.items()):
+            entry = zipfile.ZipInfo(name)
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data, compress_type=zipfile.ZIP_STORED)
+    expected = canonical.getvalue()
     if not path.exists():
-        with zipfile.ZipFile(path, "x") as archive:
-            for name, data in sorted(files.items()):
-                entry = zipfile.ZipInfo(name)
-                entry.create_system = 3
-                entry.external_attr = 0o100644 << 16
-                archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
-    # Existing archives are only checked, never silently replaced.
+        with path.open("xb") as out:
+            out.write(expected)
+    # Compare the complete file, including comments, permissions and extra fields.
+    if path.stat().st_size != len(expected) or path.read_bytes() != expected:
+        raise ValueError("Archive differs from the reproducible build")
     verify(path, files)
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

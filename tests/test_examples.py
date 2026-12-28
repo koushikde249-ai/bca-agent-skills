@@ -26,8 +26,12 @@ def blocks(text, lang):
         r"^[ ]*```" + lang + r"\n(.*?)^[ ]*```", text, re.S | re.M)]
 
 
+def php_guide():
+    return (SKILLS / "php-mysql-debugger/references/examples.md").read_text(encoding="utf-8")
+
+
 def php_examples():
-    examples = skill("php-mysql-debugger").split("### Example ")[1:]
+    examples = php_guide().split("### Example ")[1:]
     return [code for ex in examples for code in blocks(ex.split("**Expected Output**")[1], "php")]
 
 
@@ -85,7 +89,7 @@ class Examples(unittest.TestCase):
             for code in examples:
                 result = run([PHP, "-l"], tmp, code)
                 self.assertEqual(result.returncode, 0, result.stderr)
-            broken = blocks(skill("php-mysql-debugger"), "php")[0]
+            broken = blocks(php_guide(), "php")[0]
             self.assertNotEqual(run([PHP, "-l"], tmp, broken).returncode, 0)
             result = run([PHP], tmp, examples[0].replace("<?php", "<?php $_GET['name'] = '<বাংলা>';"))
             self.assertEqual(result.stdout, "Hello &lt;বাংলা&gt;")

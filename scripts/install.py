@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import stat
@@ -11,8 +12,23 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("java-lab-helper", "php-mysql-debugger", "sql-lab-helper",
-          "syllabus-tutor", "exam-preparation", "viva-practice")
-STUDY = SKILLS[3:]
+          "syllabus-tutor", "exam-preparation", "viva-practice",
+          "smart-study-coordinator", "study-notes-generator",
+          "dsa-tutor", "python-lab-helper", "c-cpp-lab-helper", "operating-systems-tutor",
+          "computer-networks-tutor", "financial-management-tutor", "college-project-mentor",
+          "placement-preparation")
+STUDY = ("syllabus-tutor", "exam-preparation", "viva-practice", "smart-study-coordinator")
+REFERENCES = {
+    "php-mysql-debugger": ("examples.md",),
+    "smart-study-coordinator": ("review.md", "profiles.md", "makaut-bca.json"),
+    "study-notes-generator": ("formats.md",),
+}
+HELPERS = {
+    "progress.py": STUDY,
+    "judge.py": ("java-lab-helper", "php-mysql-debugger", "sql-lab-helper", "dsa-tutor",
+                 "python-lab-helper", "c-cpp-lab-helper"),
+    "notes.py": ("study-notes-generator", "smart-study-coordinator"),
+}
 # Project and personal directories respectively. See README for upstream sources.
 AGENTS = {
     "claude": (".claude/skills", ".claude/skills"),
@@ -40,13 +56,24 @@ def payload(name):
     if name not in SKILLS:
         raise ValueError(f"Unknown skill {name}")
     files = {"SKILL.md": ROOT / ".agents" / "skills" / name / "SKILL.md"}
-    if name in STUDY:
-        files["scripts/progress.py"] = ROOT / "scripts" / "progress.py"
+    for reference in REFERENCES.get(name, ()):
+        key = f"references/{reference}"
+        files[key] = ROOT / ".agents" / "skills" / name / key
+    for helper, skills in HELPERS.items():
+        if name in skills:
+            files[f"scripts/{helper}"] = ROOT / "scripts" / helper
     for relative, source in files.items():
         for part in source.relative_to(ROOT).parents:
             check_path(ROOT / part)
         check_path(source)
-        yield relative, source.read_bytes()
+        data = source.read_bytes()
+        if relative == "references/makaut-bca.json":
+            blank = {"university": "MAKAUT", "program": "BCA", "edition": None,
+                     "status": "incomplete", "subjects": []}
+            # Reject duplicate keys, alternate encodings and hidden profile fields.
+            if data != (json.dumps(blank, indent=2) + "\n").encode("utf-8"):
+                raise ValueError("Only the blank MAKAUT profile can be distributed.")
+        yield relative, data
 
 
 def replace_confirmed(path, data):
@@ -125,7 +152,7 @@ def main():
         value = input("Skill numbers separated by spaces, or all: ").strip().lower()
         numbers = {str(i): name for i, name in enumerate(SKILLS, 1)}
         if value != "all" and (not value or not set(value.split()) <= numbers.keys()):
-            parser.error("Select skill numbers 1 to 6 or all.")
+            parser.error(f"Select skill numbers 1 to {len(SKILLS)} or all.")
         selected = ["all"] if value == "all" else [numbers[n] for n in value.split()]
     if "all" in selected and len(selected) != 1:
         parser.error("Use all on its own.")

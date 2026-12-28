@@ -72,7 +72,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn("paste/upload", missing)
 
     def test_php_guard(self):
-        doc = read("php-mysql-debugger")
+        doc = dict(install.payload("php-mysql-debugger"))["references/examples.md"].decode("utf-8")
         errors = []
         validator.check_fixed_php_security("php-mysql-debugger", doc, errors)
         self.assertFalse(errors)
